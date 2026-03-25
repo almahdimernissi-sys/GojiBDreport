@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GojiFarm</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GojiFarm">
+<meta name="theme-color" content="#1A3D25">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231A3D25'/><text y='.9em' font-size='72' x='14'>🌿</text></svg>">
+<link rel="manifest" href="data:application/json,{%22name%22:%22GojiFarm%20Terrain%22,%22short_name%22:%22GojiFarm%22,%22display%22:%22standalone%22,%22background_color%22:%22%231A3D25%22,%22theme_color%22:%22%231A3D25%22}">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  --green-900: #1A3D25;
+  --green-800: #2D6A4F;
+  --green-700: #3B8A65;
+  --green-600: #52A77E;
+  --green-200: #B7E4C7;
+  --green-100: #D8F3DC;
+  --green-50:  #F0FAF3;
+  --amber-800: #92400E;
+  --amber-600: #D97706;
+  --amber-100: #FEF3C7;
+  --red-800:   #991B1B;
+  --red-600:   #DC2626;
+  --red-100:   #FEE2E2;
+  --blue-800:  #1E3A5F;
+  --blue-600:  #2563EB;
+  --blue-100:  #DBEAFE;
+  --gray-900:  #111827;
+  --gray-700:  #374151;
+  --gray-500:  #6B7280;
+  --gray-300:  #D1D5DB;
+  --gray-100:  #F3F4F6;
+  --gray-50:   #F9FAFB;
+  --white:     #FFFFFF;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --font: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: var(--font);
+  background: var(--green-900);
+  color: var(--gray-900);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ─────────────────────────────────────────── */
+.screen { display: none; flex-direction: column; min-height: 100vh; }
+.screen.active { display: flex; }
+
+/* ── HEADER ──────────────────────────────────────────── */
+.app-header {
+  background: var(--green-900);
+  padding: 16px 20px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.app-header .logo {
+  width: 36px; height: 36px;
+  background: var(--green-600);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.app-header .header-text { flex: 1; }
+.app-header .farm-name {
+  font-size: 15px; font-weight: 600; color: var(--white);
+  letter-spacing: -0.3px;
+}
+.app-header .farm-sub {
+  font-size: 11px; color: var(--green-200);
+  font-family: var(--mono);
+}
+.back-btn {
+  width: 36px; height: 36px;
+  border: none; background: rgba(255,255,255,0.1);
+  border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--white);
+  transition: background 0.15s;
+}
+.back-btn:active { background: rgba(255,255,255,0.2); }
+
+/* ── CONTENT AREA ────────────────────────────────────── */
+.content {
+  background: var(--gray-50);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  flex: 1;
+  padding: 24px 20px 40px;
+  overflow-y: auto;
+}
+
+/* ── HOME SCREEN ─────────────────────────────────────── */
+.home-greeting {
+  margin-bottom: 24px;
+}
+.greeting-label {
+  font-size: 12px; font-weight: 500;
+  color: var(--gray-500); letter-spacing: 0.5px;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.greeting-name {
+  font-size: 26px; font-weight: 600;
+  color: var(--gray-900); line-height: 1.2;
+}
+.greeting-date {
+  font-size: 13px; color: var(--gray-500);
+  margin-top: 4px; font-family: var(--mono);
+}
+.section-title {
+  font-size: 12px; font-weight: 600;
+  color: var(--gray-500); letter-spacing: 0.8px;
+  text-transform: uppercase; margin-bottom: 14px;
+}
+.form-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin-bottom: 28px;
+}
+.form-card {
+  background: var(--white);
+  border: 1.5px solid var(--gray-100);
+  border-radius: var(--radius-lg);
+  padding: 16px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  -webkit-user-select: none; user-select: none;
+  position: relative; overflow: hidden;
+}
+.form-card:active { transform: scale(0.97); border-color: var(--green-600); }
+.form-card .card-icon {
+  font-size: 28px; display: block;
+  margin-bottom: 8px; line-height: 1;
+}
+.form-card .card-title {
+  font-size: 13px; font-weight: 600;
+  color: var(--gray-900); line-height: 1.3;
+  margin-bottom: 3px;
+}
+.form-card .card-dar {
+  font-size: 11px; color: var(--green-700);
+  font-style: italic;
+}
+.form-card.primary {
+  grid-column: span 2;
+  background: var(--green-900);
+  border-color: var(--green-900);
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 20px;
+}
+.form-card.primary .card-icon { margin: 0; font-size: 32px; }
+.form-card.primary .card-title { color: var(--white); font-size: 16px; }
+.form-card.primary .card-dar { color: var(--green-200); font-size: 12px; }
+.form-card.primary::after {
+  content: '→';
+  position: absolute; right: 20px;
+  font-size: 20px; color: var(--green-600);
+}
+.form-card.danger { border-color: var(--red-100); }
+.form-card.danger .card-icon::after { }
+
+.history-btn {
+  width: 100%; padding: 14px;
+  background: transparent;
+  border: 1.5px dashed var(--gray-300);
+  border-radius: var(--radius-md);
+  font-family: var(--font);
+  font-size: 14px; color: var(--gray-500);
+  cursor: pointer; transition: all 0.15s;
+  margin-top: 4px;
+}
+.history-btn:active { background: var(--gray-100); }
+
+/* ── FORMS ───────────────────────────────────────────── */
+.form-header {
+  margin-bottom: 24px;
+}
+.form-title {
+  font-size: 22px; font-weight: 600;
+  color: var(--gray-900); line-height: 1.2;
+  margin-bottom: 4px;
+}
+.form-dar {
+  font-size: 14px; color: var(--green-700);
+  font-style: italic;
+}
+.field-group { margin-bottom: 20px; }
+.field-label {
+  font-size: 13px; font-weight: 600;
+  color: var(--gray-700); margin-bottom: 6px;
+  display: block;
+}
+.field-dar {
+  font-size: 11px; color: var(--green-600);
+  font-style: italic; margin-left: 4px;
+  font-weight: 400;
+}
+.field-input {
+  width: 100%; padding: 13px 14px;
+  border: 1.5px solid var(--gray-300);
+  border-radius: var(--radius-md);
+  font-family: var(--font);
+  font-size: 15px; color: var(--gray-900);
+  background: var(--white);
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+.field-input:focus {
+  outline: none; border-color: var(--green-600);
+  box-shadow: 0 0 0 3px rgba(82,167,126,0.15);
+}
+.field-select { cursor: pointer; }
+.field-textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
+.field-number { font-family: var(--mono); }
+
+/* Toggle pills */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+  padding: 9px 16px;
+  border: 1.5px solid var(--gray-300);
+  border-radius: 100px;
+  font-family: var(--font);
+  font-size: 13px; color: var(--gray-700);
+  background: var(--white); cursor: pointer;
+  transition: all 0.15s; -webkit-user-select: none; user-select: none;
+}
+.pill:active { transform: scale(0.97); }
+.pill.selected {
+  background: var(--green-900);
+  border-color: var(--green-900);
+  color: var(--white);
+}
+.pill.selected-amber {
+  background: var(--amber-600);
+  border-color: var(--amber-600);
+  color: var(--white);
+}
+.pill.selected-red {
+  background: var(--red-600);
+  border-color: var(--red-600);
+  color: var(--white);
+}
+
+/* Checkboxes */
+.check-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px;
+  background: var(--white);
+  border: 1.5px solid var(--gray-100);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px; cursor: pointer;
+  transition: all 0.15s; -webkit-user-select: none; user-select: none;
+}
+.check-item:active { background: var(--green-50); }
+.check-item.checked {
+  background: var(--green-50);
+  border-color: var(--green-600);
+}
+.check-box {
+  width: 22px; height: 22px;
+  border: 2px solid var(--gray-300);
+  border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all 0.15s;
+}
+.check-item.checked .check-box {
+  background: var(--green-800);
+  border-color: var(--green-800);
+  color: var(--white);
+}
+.check-label { flex: 1; }
+.check-fr { font-size: 14px; color: var(--gray-900); }
+.check-dar { font-size: 11px; color: var(--green-600); font-style: italic; }
+
+/* Range slider */
+.range-wrap { display: flex; align-items: center; gap: 12px; }
+.field-range {
+  flex: 1; -webkit-appearance: none;
+  height: 6px; border-radius: 3px;
+  background: var(--gray-200); outline: none;
+}
+.field-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--green-800);
+  cursor: pointer;
+  border: 3px solid var(--white);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.range-val {
+  font-family: var(--mono); font-size: 15px;
+  font-weight: 500; color: var(--green-800);
+  min-width: 48px; text-align: right;
+}
+
+/* Status indicator */
+.status-bar {
+  display: flex; gap: 6px;
+  margin-bottom: 8px;
+}
+.status-dot {
+  height: 4px; border-radius: 2px; flex: 1;
+  background: var(--gray-200);
+  transition: background 0.3s;
+}
+.status-dot.done { background: var(--green-600); }
+
+/* Alert banner */
+.alert-banner {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px; line-height: 1.5;
+  margin-bottom: 16px;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.alert-banner.info { background: var(--blue-100); color: var(--blue-800); }
+.alert-banner.warn { background: var(--amber-100); color: var(--amber-800); }
+.alert-banner.danger { background: var(--red-100); color: var(--red-800); }
+.alert-icon { font-size: 16px; flex-shrink: 0; }
+
+/* Divider */
+.divider {
+  height: 1px; background: var(--gray-200);
+  margin: 20px 0;
+}
+
+/* Submit button */
+.submit-area { margin-top: 8px; }
+.btn-submit {
+  width: 100%; padding: 16px;
+  background: var(--green-800);
+  border: none; border-radius: var(--radius-lg);
+  font-family: var(--font);
+  font-size: 16px; font-weight: 600;
+  color: var(--white); cursor: pointer;
+  transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn-submit:active { transform: scale(0.98); background: var(--green-900); }
+.btn-submit.danger { background: var(--red-600); }
+.btn-submit.danger:active { background: var(--red-800); }
+.btn-submit span { font-size: 20px; }
+.btn-whatsapp {
+  width: 100%; padding: 16px;
+  background: #25D366;
+  border: none; border-radius: var(--radius-lg);
+  font-family: var(--font);
+  font-size: 16px; font-weight: 600;
+  color: var(--white); cursor: pointer;
+  transition: all 0.15s; margin-top: 10px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn-whatsapp:active { transform: scale(0.98); background: #1da851; }
+.btn-secondary {
+  width: 100%; padding: 14px;
+  background: transparent;
+  border: 1.5px solid var(--gray-300);
+  border-radius: var(--radius-lg);
+  font-family: var(--font);
+  font-size: 15px; color: var(--gray-700);
+  cursor: pointer; margin-top: 10px;
+  transition: all 0.15s;
+}
+.btn-secondary:active { background: var(--gray-100); }
+
+/* ── SUCCESS SCREEN ───────────────────────────────────── */
+.success-wrap {
+  display: flex; flex-direction: column;
+  align-items: center; text-align: center;
+  padding: 40px 20px;
+}
+.success-icon {
+  width: 80px; height: 80px;
+  background: var(--green-100);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px; margin-bottom: 20px;
+}
+.success-title {
+  font-size: 22px; font-weight: 600;
+  color: var(--gray-900); margin-bottom: 6px;
+}
+.success-sub { font-size: 15px; color: var(--green-700); margin-bottom: 8px; }
+.success-time {
+  font-family: var(--mono); font-size: 12px;
+  color: var(--gray-500); margin-bottom: 32px;
+}
+.message-preview {
+  width: 100%;
+  background: var(--white);
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  text-align: left; margin-bottom: 20px;
+}
+.message-preview .msg-label {
+  font-size: 11px; font-weight: 600; color: var(--gray-500);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;
+}
+.message-preview .msg-text {
+  font-size: 13px; color: var(--gray-700);
+  line-height: 1.7; font-family: var(--mono);
+  white-space: pre-wrap; word-break: break-word;
+}
+
+/* ── HISTORY SCREEN ───────────────────────────────────── */
+.history-item {
+  background: var(--white);
+  border: 1.5px solid var(--gray-100);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer; transition: all 0.15s;
+}
+.history-item:active { background: var(--green-50); border-color: var(--green-600); }
+.hist-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.hist-type {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
+  padding: 3px 8px; border-radius: 4px; text-transform: uppercase;
+}
+.hist-date { font-family: var(--mono); font-size: 11px; color: var(--gray-500); margin-left: auto; }
+.hist-summary { font-size: 13px; color: var(--gray-700); line-height: 1.4; }
+.empty-state {
+  text-align: center; padding: 48px 20px;
+  color: var(--gray-400);
+}
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+
+/* ── BADGE for form type ─────────────────────────────── */
+.type-journalier { background: var(--green-100); color: var(--green-900); }
+.type-phyto { background: var(--amber-100); color: var(--amber-800); }
+.type-eau { background: var(--blue-100); color: var(--blue-800); }
+.type-checklist { background: #F3E8FF; color: #6B21A8; }
+.type-incident { background: var(--red-100); color: var(--red-800); }
+.type-presence { background: var(--gray-100); color: var(--gray-700); }
+
+/* ── USER SELECT ─────────────────────────────────────── */
+.user-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 28px;
+}
+.user-card {
+  padding: 14px 12px;
+  background: var(--white);
+  border: 1.5px solid var(--gray-100);
+  border-radius: var(--radius-md);
+  cursor: pointer; transition: all 0.15s;
+  text-align: center; -webkit-user-select: none; user-select: none;
+}
+.user-card:active { transform: scale(0.97); }
+.user-card.selected-user {
+  background: var(--green-50);
+  border-color: var(--green-800);
+}
+.user-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%; margin: 0 auto 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 600; color: var(--white);
+}
+.user-name { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+.user-role { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: HOME -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-home" class="screen active">
+  <div class="app-header">
+    <div class="logo">🌿</div>
+    <div class="header-text">
+      <div class="farm-name">GojiFarm</div>
+      <div class="farm-sub" id="header-date">Had Soualem — Terrain</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="home-greeting">
+      <div class="greeting-label">Bonjour / مرحبا</div>
+      <div class="greeting-name" id="greeting-name">Choisir l'opérateur</div>
+      <div class="greeting-date" id="greeting-date"></div>
+    </div>
+
+    <!-- User selection -->
+    <div class="section-title">Qui êtes-vous ? / اسمك شكون؟</div>
+    <div class="user-grid" id="user-grid">
+      <!-- Filled by JS -->
+    </div>
+
+    <div class="section-title">Formulaires / الاستمارات</div>
+    <div class="form-grid">
+      <div class="form-card primary" onclick="openForm('journalier')">
+        <span class="card-icon">📋</span>
+        <div>
+          <div class="card-title">Rapport journalier</div>
+          <div class="card-dar">تقرير اليوم</div>
+        </div>
+      </div>
+      <div class="form-card" onclick="openForm('checklist')">
+        <span class="card-icon">✅</span>
+        <div class="card-title">Checklist parcelle</div>
+        <div class="card-dar">جولة الأراضي</div>
+      </div>
+      <div class="form-card" onclick="openForm('eau')">
+        <span class="card-icon">💧</span>
+        <div class="card-title">Relevé eau</div>
+        <div class="card-dar">قياس الما</div>
+      </div>
+      <div class="form-card" onclick="openForm('phyto')">
+        <span class="card-icon">🔬</span>
+        <div class="card-title">Observation phyto</div>
+        <div class="card-dar">مراقبة النباتات</div>
+      </div>
+      <div class="form-card" onclick="openForm('presence')">
+        <span class="card-icon">👥</span>
+        <div class="card-title">Présences</div>
+        <div class="card-dar">الحضور</div>
+      </div>
+      <div class="form-card danger" onclick="openForm('incident')">
+        <span class="card-icon">🚨</span>
+        <div class="card-title">Incident urgent</div>
+        <div class="card-dar">مشكلة اسعجالية</div>
+      </div>
+    </div>
+
+    <button class="history-btn" onclick="showScreen('screen-history')">
+      📂 Historique des saisies / السجل
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: RAPPORT JOURNALIER -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-journalier" class="screen">
+  <div class="app-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div class="header-text">
+      <div class="farm-name">Rapport journalier</div>
+      <div class="farm-sub">تقرير اليوم</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="status-bar" id="status-j">
+      <div class="status-dot done"></div>
+      <div class="status-dot"></div>
+      <div class="status-dot"></div>
+      <div class="status-dot"></div>
+      <div class="status-dot"></div>
+    </div>
+
+    <div class="form-header">
+      <div class="form-title">Rapport du jour</div>
+      <div class="form-dar">تقرير نهار اليوم</div>
+    </div>
+
+    <!-- Tâches effectuées -->
+    <div class="field-group">
+      <label class="field-label">1. Tâches effectuées aujourd'hui <span class="field-dar">خدمة اليوم</span></label>
+      <div id="tasks-list">
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label"><div class="check-fr">Tour de parcelle + inspection plants</div><div class="check-dar">جولة الأراضي + شوف النباتات</div></div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label"><div class="check-fr">Vérification irrigation + goutteurs</div><div class="check-dar">شوف السقي والقطارات</div></div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label"><div class="check-fr">Mesure niveaux eau puits / bassins</div><div class="check-dar">قياس مستوى الما</div></div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label"><div class="check-fr">Travaux culturaux (désherbage, taille...)</div><div class="check-dar">أشغال الأرض</div></div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label"><div class="check-fr">Récolte / tri / conditionnement</div><div class="check-dar">جني + فرز + تعليب</div></div>
+        </div>
+        <div class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-label"><div class="check-fr">Maintenance équipements</div><div class="check-dar">صيانة المعدات</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- État général des plants -->
+    <div class="field-group">
+      <label class="field-label">2. État général des plants <span class="field-dar">حال النباتات</span></label>
+      <div class="pills" id="plant-state">
+        <div class="pill" onclick="selectPill(this, 'plant-state', 'selected')">👍 Bon / مزيان</div>
+        <div class="pill" onclick="selectPill(this, 'plant-state', 'selected-amber')">⚠️ Moyen / وسط</div>
+        <div class="pill" onclick="selectPill(this, 'plant-state', 'selected-red')">🔴 Problème / كاين مشكل</div>
+      </div>
+    </div>
+
+    <!-- Problème observé -->
+    <div class="field-group">
+      <label class="field-label">3. Problème observé ? <span class="field-dar">شفتي مشكلة؟</span></label>
+      <div class="pills" id="problem-yn">
+        <div class="pill" onclick="selectPill(this, 'problem-yn', 'selected');toggleProblemField(false)">Aucun / ما-كاين-ش</div>
+        <div class="pill" onclick="selectPill(this, 'problem-yn', 'selected-red');toggleProblemField(true)">Oui / نعم</div>
+      </div>
+      <div id="problem-detail-wrap" style="margin-top:12px;display:none;">
+        <textarea class="field-input field-textarea" id="j-problem" placeholder="Décrire : où ? quoi ? depuis quand ? — وصف : فين؟ شنو؟ منى؟"></textarea>
+      </div>
+    </div>
+
+    <!-- État eau -->
+    <div class="field-group">
+      <label class="field-label">4. État de l'eau <span class="field-dar">حال الما</span></label>
+      <div class="pills" id="water-state">
+        <div class="pill" onclick="selectPill(this, 'water-state', 'selected')">Normal / عادي</div>
+        <div class="pill" onclick="selectPill(this, 'water-state', 'selected-amber')">Bas / قليل</div>
+        <div class="pill" onclick="selectPill(this, 'water-state', 'selected-red')">Panne / خلل</div>
+      </div>
+    </div>
+
+    <!-- Besoin demain -->
+    <div class="field-group">
+      <label class="field-label">5. Besoin pour demain <span class="field-dar">ما-كتحتاج غدا</span></label>
+      <input type="text" class="field-input" id="j-besoin" placeholder="Outil, matériel, aide... — أداة، معدة، مساعدة... / أو ماشي (rien)">
+    </div>
+
+    <!-- Notes libres -->
+    <div class="field-group">
+      <label class="field-label">Notes supplémentaires <span class="field-dar">ملاحظات أخرى</span></label>
+      <textarea class="field-input field-textarea" id="j-notes" placeholder="Observations, remarques... — ملاحظات أخرى..."></textarea>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit" onclick="submitForm('journalier')">
+        <span>✓</span> Envoyer le rapport / صيفط التقرير
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: CHECKLIST PARCELLE -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-checklist" class="screen">
+  <div class="app-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div class="header-text">
+      <div class="farm-name">Checklist parcelle</div>
+      <div class="farm-sub">جولة الأراضي</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="field-group">
+      <label class="field-label">Parcelle inspectée <span class="field-dar">الأرض اللي شفتي</span></label>
+      <select class="field-input field-select" id="cl-parcelle">
+        <option value="">Choisir... / اختار</option>
+        <option>P1 — Bloc SE</option><option>P2 — Bloc SE centre</option>
+        <option>P3 — Bloc SE pente</option><option>P4 — Bloc SO</option>
+        <option>P5 — Bloc NE</option><option>P6 — Bloc NO</option>
+        <option>P7 — Bloc N</option><option>Pépinière</option>
+        <option>Toutes les parcelles</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Irrigation <span class="field-dar">السقي</span></label>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">Irrigation ouverte/fermée selon planning</div><div class="check-dar">السقي مفتوح/مسكر حسب البرنامج</div></div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">3 goutteurs testés — débit normal</div><div class="check-dar">3 قطارات مجربة — صبيب عادي</div></div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">Pas de fuite visible</div><div class="check-dar">ما-كاين-ش تسريب</div></div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Humidité sol <span class="field-dar">رطوبة التربة</span></label>
+      <div class="pills" id="sol-hum">
+        <div class="pill" onclick="selectPill(this,'sol-hum','selected-red')">Sec / جاف</div>
+        <div class="pill" onclick="selectPill(this,'sol-hum','selected')">Frais / مناسب</div>
+        <div class="pill" onclick="selectPill(this,'sol-hum','selected-amber')">Humide / رطب</div>
+        <div class="pill" onclick="selectPill(this,'sol-hum','selected-red')">Noyé / غرقان</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">État des plants <span class="field-dar">حال النباتات</span></label>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">5 plants/rang observés (dessus + dessous feuille)</div><div class="check-dar">5 نباتات كل صف شوفتهم من فوق وتحت</div></div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">Poudre blanche ? (oïdium)</div><div class="check-dar">بودرة بيضاء؟ (اويديوم)</div></div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">Bosses sur feuilles ? (Aceria)</div><div class="check-dar">نتوءات على الورقة؟ (أكاريا)</div></div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">Trous / crottes noires ? (chenilles)</div><div class="check-dar">ثقوب + برازات سوداء؟ (ديدان)</div></div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">Feuilles jaunes jeunes ? (carence fer)</div><div class="check-dar">أوراق صفراء جديدة؟ (نقص حديد)</div></div>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"></div>
+        <div class="check-label"><div class="check-fr">Photo prise + parcelle + date notés</div><div class="check-dar">صورة كيما الأرض والتاريخ</div></div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Vigueur générale <span class="field-dar">صحة النباتات العامة</span></label>
+      <div class="pills" id="vigueur">
+        <div class="pill" onclick="selectPill(this,'vigueur','selected')">Bonne / مزيانة</div>
+        <div class="pill" onclick="selectPill(this,'vigueur','selected-amber')">Moyenne / متوسطة</div>
+        <div class="pill" onclick="selectPill(this,'vigueur','selected-red')">Faible / ضعيفة</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Fruits à récolter ? <span class="field-dar">كاين ثمار للجني؟</span></label>
+      <div class="pills" id="recolte-yn">
+        <div class="pill" onclick="selectPill(this,'recolte-yn','selected')">Non / لا</div>
+        <div class="pill" onclick="selectPill(this,'recolte-yn','selected-amber')">Bientôt / قريبا</div>
+        <div class="pill" onclick="selectPill(this,'recolte-yn','selected')">Oui — prévenir AlMahdi / نعم</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Notes <span class="field-dar">ملاحظات</span></label>
+      <textarea class="field-input field-textarea" id="cl-notes" placeholder="Observations particulières... — ملاحظات..."></textarea>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit" onclick="submitForm('checklist')">
+        <span>✓</span> Envoyer la checklist / صيفط
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: RELEVÉ EAU -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-eau" class="screen">
+  <div class="app-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div class="header-text">
+      <div class="farm-name">Relevé eau</div>
+      <div class="farm-sub">قياس الما</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="alert-banner info">
+      <span class="alert-icon">ℹ</span>
+      <span>Remplir hebdomadairement — chaque lundi matin avec la jauge et le chronomètre.<br><em>تملى كل أسبوع — نهار الإثنين الصباح</em></span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Puits P1 — Niveau nappe (m) <span class="field-dar">بير P1 — مستوى الما بالمتر</span></label>
+      <input type="number" class="field-input field-number" id="e-p1-niveau" placeholder="ex: 18.5 m" step="0.1" min="0" max="40">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Puits P1 — Index compteur (m³) <span class="field-dar">P1 — رقم العداد</span></label>
+      <input type="number" class="field-input field-number" id="e-p1-index" placeholder="ex: 1284" step="1" min="0">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Puits P1 — Débit observé (m³/h) <span class="field-dar">P1 — صبيب الطلمبة</span></label>
+      <input type="number" class="field-input field-number" id="e-p1-debit" placeholder="ex: 3.2" step="0.1" min="0">
+    </div>
+    <div class="field-group">
+      <label class="field-label">État P1 <span class="field-dar">حال بير P1</span></label>
+      <div class="pills" id="p1-etat">
+        <div class="pill" onclick="selectPill(this,'p1-etat','selected')">OK</div>
+        <div class="pill" onclick="selectPill(this,'p1-etat','selected-amber')">Surveillance</div>
+        <div class="pill" onclick="selectPill(this,'p1-etat','selected-red')">Alerte</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-group">
+      <label class="field-label">Puits P2 — Niveau nappe (m) <span class="field-dar">بير P2 — مستوى الما</span></label>
+      <input type="number" class="field-input field-number" id="e-p2-niveau" placeholder="ex: 16.8 m" step="0.1" min="0" max="40">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Puits P2 — Index compteur (m³) <span class="field-dar">P2 — رقم العداد</span></label>
+      <input type="number" class="field-input field-number" id="e-p2-index" placeholder="ex: 892" step="1" min="0">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Puits P2 — Débit observé (m³/h) <span class="field-dar">P2 — صبيب</span></label>
+      <input type="number" class="field-input field-number" id="e-p2-debit" placeholder="ex: 2.8" step="0.1" min="0">
+    </div>
+    <div class="field-group">
+      <label class="field-label">État P2 <span class="field-dar">حال بير P2</span></label>
+      <div class="pills" id="p2-etat">
+        <div class="pill" onclick="selectPill(this,'p2-etat','selected')">OK</div>
+        <div class="pill" onclick="selectPill(this,'p2-etat','selected-amber')">Surveillance</div>
+        <div class="pill" onclick="selectPill(this,'p2-etat','selected-red')">Alerte</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field-group">
+      <label class="field-label">Bassin B1 — Niveau (cm) <span class="field-dar">حوض B1 — الارتفاع بالسنتيم</span></label>
+      <div class="range-wrap">
+        <input type="range" class="field-range" id="e-b1-niv" min="0" max="200" value="100" oninput="updRange('e-b1-niv','e-b1-niv-val')">
+        <span class="range-val" id="e-b1-niv-val">100 cm</span>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Bassin B1 — État <span class="field-dar">حال حوض B1</span></label>
+      <div class="pills" id="b1-etat">
+        <div class="pill" onclick="selectPill(this,'b1-etat','selected')">Plein &gt;80%</div>
+        <div class="pill" onclick="selectPill(this,'b1-etat','selected')">Normal 50-80%</div>
+        <div class="pill" onclick="selectPill(this,'b1-etat','selected-amber')">Bas 20-50%</div>
+        <div class="pill" onclick="selectPill(this,'b1-etat','selected-red')">Très bas &lt;20%</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Bassin B2 — Niveau (cm) <span class="field-dar">حوض B2 — الارتفاع</span></label>
+      <div class="range-wrap">
+        <input type="range" class="field-range" id="e-b2-niv" min="0" max="200" value="80" oninput="updRange('e-b2-niv','e-b2-niv-val')">
+        <span class="range-val" id="e-b2-niv-val">80 cm</span>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Bassin B2 — État <span class="field-dar">حال حوض B2</span></label>
+      <div class="pills" id="b2-etat">
+        <div class="pill" onclick="selectPill(this,'b2-etat','selected')">Plein &gt;80%</div>
+        <div class="pill" onclick="selectPill(this,'b2-etat','selected')">Normal 50-80%</div>
+        <div class="pill" onclick="selectPill(this,'b2-etat','selected-amber')">Bas 20-50%</div>
+        <div class="pill" onclick="selectPill(this,'b2-etat','selected-red')">Très bas &lt;20%</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Pluie cette semaine (mm) <span class="field-dar">المطر هذا الأسبوع</span></label>
+      <input type="number" class="field-input field-number" id="e-pluie" placeholder="0 si pas de pluie" step="0.5" min="0">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Notes <span class="field-dar">ملاحظات</span></label>
+      <textarea class="field-input field-textarea" id="e-notes" placeholder="Anomalies, bruits pompe, fuites..."></textarea>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit" onclick="submitForm('eau')">
+        <span>✓</span> Envoyer relevé eau / صيفط
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: OBSERVATION PHYTO -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-phyto" class="screen">
+  <div class="app-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div class="header-text">
+      <div class="farm-name">Observation phyto</div>
+      <div class="farm-sub">مراقبة صحة النباتات</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="field-group">
+      <label class="field-label">Parcelle <span class="field-dar">الأرض</span></label>
+      <select class="field-input field-select" id="ph-parcelle">
+        <option value="">Choisir... / اختار</option>
+        <option>P1 — Bloc SE</option><option>P2 — Bloc SE centre</option>
+        <option>P3 — Bloc SE pente</option><option>P4 — Bloc SO</option>
+        <option>P5 — Bloc NE</option><option>P6 — Bloc NO</option>
+        <option>P7 — Bloc N</option><option>Pépinière</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Rang / Zone <span class="field-dar">الصف أو المنطقة</span></label>
+      <input type="text" class="field-input" id="ph-rang" placeholder="Ex: rang 3-5, zone nord...">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Symptôme observé <span class="field-dar">العرض المشوف</span></label>
+      <div class="pills" id="symptome" style="gap:8px;">
+        <div class="pill" onclick="selectPill(this,'symptome','selected-amber')">Bosses feuille</div>
+        <div class="pill" onclick="selectPill(this,'symptome','selected-amber')">Poudre blanche</div>
+        <div class="pill" onclick="selectPill(this,'symptome','selected-amber')">Tissu mou/gris</div>
+        <div class="pill" onclick="selectPill(this,'symptome','selected-amber')">Insectes dessous</div>
+        <div class="pill" onclick="selectPill(this,'symptome','selected-amber')">Trous + crottes</div>
+        <div class="pill" onclick="selectPill(this,'symptome','selected-amber')">Feuilles jaunes</div>
+        <div class="pill" onclick="selectPill(this,'symptome','selected-amber')">Plant flétri</div>
+        <div class="pill" onclick="selectPill(this,'symptome','selected-amber')">Autre</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Intensité <span class="field-dar">شدة المشكلة</span></label>
+      <div class="pills" id="intensite">
+        <div class="pill" onclick="selectPill(this,'intensite','selected')">Faible &lt;5% / خفيفة</div>
+        <div class="pill" onclick="selectPill(this,'intensite','selected-amber')">Modérée 5-20% / متوسطة</div>
+        <div class="pill" onclick="selectPill(this,'intensite','selected-red')">Forte &gt;20% / قوية</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Nombre de plants touchés (estimation) <span class="field-dar">عدد النباتات المصابة</span></label>
+      <div class="range-wrap">
+        <input type="range" class="field-range" id="ph-nb" min="0" max="100" value="5" oninput="updRange('ph-nb','ph-nb-val')">
+        <span class="range-val" id="ph-nb-val">5 plants</span>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Photo prise ? <span class="field-dar">صوّرتي؟</span></label>
+      <div class="pills" id="photo-yn">
+        <div class="pill" onclick="selectPill(this,'photo-yn','selected')">Oui / نعم</div>
+        <div class="pill" onclick="selectPill(this,'photo-yn','selected-red')">Non / لا</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Description détaillée <span class="field-dar">وصف مفصل</span></label>
+      <textarea class="field-input field-textarea" id="ph-desc" placeholder="Décrire ce que tu vois exactement — وصف ما شفتيه بالضبط..."></textarea>
+    </div>
+
+    <div class="alert-banner warn">
+      <span class="alert-icon">⚠</span>
+      <span>Après envoi, attendre la validation AlMahdi avant tout traitement.<br><em>بعد الإرسال — انتضر AlMahdi قبل أي علاج</em></span>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit" onclick="submitForm('phyto')">
+        <span>✓</span> Signaler observation / صيفط
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: INCIDENT URGENT -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-incident" class="screen">
+  <div class="app-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div class="header-text">
+      <div class="farm-name">Incident urgent</div>
+      <div class="farm-sub">مشكلة اسعجالية</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="alert-banner danger">
+      <span class="alert-icon">🚨</span>
+      <span>Ce formulaire est pour les urgences. Envoie directement dans WhatsApp après soumission.<br><em>هاد الاستمارة للحالات الاستعجالية — صيفط مباشرة فالواتساب</em></span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Type d'incident <span class="field-dar">نوع المشكلة</span></label>
+      <div class="pills" id="incident-type" style="gap:8px;">
+        <div class="pill" onclick="selectPill(this,'incident-type','selected-red')">💧 Fuite eau</div>
+        <div class="pill" onclick="selectPill(this,'incident-type','selected-red')">🔧 Panne pompe</div>
+        <div class="pill" onclick="selectPill(this,'incident-type','selected-red')">⚡ Panne électrique</div>
+        <div class="pill" onclick="selectPill(this,'incident-type','selected-red')">🌿 Plant malade grave</div>
+        <div class="pill" onclick="selectPill(this,'incident-type','selected-red')">🚷 Intrus / animal</div>
+        <div class="pill" onclick="selectPill(this,'incident-type','selected-red')">📦 Lot compromis</div>
+        <div class="pill" onclick="selectPill(this,'incident-type','selected-red')">Autre</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Lieu exact <span class="field-dar">الموقع بالضبط</span></label>
+      <input type="text" class="field-input" id="inc-lieu" placeholder="Ex: P2 rang 4, local pompe, bassin B1...">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Description de l'incident <span class="field-dar">وصف المشكلة</span></label>
+      <textarea class="field-input field-textarea" id="inc-desc" placeholder="Décris exactement ce qui se passe — صف ما عم يصير..."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Action déjà faite ? <span class="field-dar">شنو درتي دابا؟</span></label>
+      <input type="text" class="field-input" id="inc-action" placeholder="Vanne fermée, zone isolée, rien... — سكرتي الفانة، عزلتي المنطقة...">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Photo prise ? <span class="field-dar">صوّرتي؟</span></label>
+      <div class="pills" id="inc-photo">
+        <div class="pill" onclick="selectPill(this,'inc-photo','selected')">Oui / نعم</div>
+        <div class="pill" onclick="selectPill(this,'inc-photo','selected-red')">Non — impossible / لا</div>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-submit danger" onclick="submitForm('incident')">
+        <span>🚨</span> Signaler l'incident / بلّغ على المشكلة
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: PRÉSENCES -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-presence" class="screen">
+  <div class="app-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div class="header-text">
+      <div class="farm-name">Suivi présences</div>
+      <div class="farm-sub">الحضور</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="field-group">
+      <label class="field-label">Date <span class="field-dar">التاريخ</span></label>
+      <input type="date" class="field-input" id="pr-date">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Présents aujourd'hui <span class="field-dar">الحاضرين اليوم</span></label>
+      <div id="presence-list">
+        <!-- Filled by JS -->
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Notes (absences justifiées, retards...) <span class="field-dar">ملاحظات</span></label>
+      <textarea class="field-input field-textarea" id="pr-notes" placeholder="Ex: [Prénom] absent — maladie, retard 30min..."></textarea>
+    </div>
+    <div class="submit-area">
+      <button class="btn-submit" onclick="submitForm('presence')">
+        <span>✓</span> Envoyer présences / صيفط الحضور
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: SUCCESS -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-success" class="screen">
+  <div class="app-header">
+    <div class="logo">✓</div>
+    <div class="header-text">
+      <div class="farm-name">Envoyé !</div>
+      <div class="farm-sub">تم الإرسال</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="success-wrap">
+      <div class="success-icon">✅</div>
+      <div class="success-title">Saisie enregistrée</div>
+      <div class="success-sub">تم تسجيل المعلومات</div>
+      <div class="success-time" id="success-time"></div>
+      <div class="message-preview" id="msg-preview">
+        <div class="msg-label">Message WhatsApp / رسالة الواتساب</div>
+        <div class="msg-text" id="msg-text"></div>
+      </div>
+      <button class="btn-whatsapp" id="btn-wa" onclick="sendWhatsApp()">
+        📱 Envoyer sur WhatsApp / صيفط فالواتساب
+      </button>
+      <button class="btn-secondary" onclick="showScreen('screen-home')">
+        ← Retour à l'accueil / ارجع للبداية
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SCREEN: HISTORY -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="screen-history" class="screen">
+  <div class="app-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div class="header-text">
+      <div class="farm-name">Historique</div>
+      <div class="farm-sub">السجل — dernières 30 saisies</div>
+    </div>
+  </div>
+  <div class="content" id="history-content">
+    <div class="empty-state">
+      <div class="empty-icon">📂</div>
+      <p>Aucune saisie encore.<br>Remplis ton premier formulaire !</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const USERS = [
+  { id:'almahdi', name:'AlMahdi', role:'Directeur / Pilote', color:'#2D6A4F', initial:'AM' },
+  { id:'manager', name:'Manager', role:'Manager terrain', color:'#185FA5', initial:'MG' },
+  { id:'oq1',     name:'Op. Qualifié 1', role:'Maintenance + Irrigation', color:'#0F766E', initial:'OQ1' },
+  { id:'oq2',     name:'Op. Qualifié 2', role:'Terrain + Post-récolte', color:'#854F0B', initial:'OQ2' },
+  { id:'oj',      name:'Ouvrier Junior', role:'Terrain + Récolte', color:'#6B21A8', initial:'OJ' },
+  { id:'secu',    name:'Sécurité', role:'Gardiennage H24', color:'#374151', initial:'AS' },
+];
+
+let currentUser = null;
+let pendingMessage = '';
+let history = [];
+
+function init() {
+  const now = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('header-date').textContent = now.toLocaleDateString('fr-FR', opts);
+  document.getElementById('greeting-date').textContent = now.toLocaleDateString('fr-FR', opts);
+  document.getElementById('pr-date').value = now.toISOString().split('T')[0];
+
+  buildUserGrid();
+  buildPresenceList();
+  loadHistory();
+}
+
+function buildUserGrid() {
+  const g = document.getElementById('user-grid');
+  g.innerHTML = USERS.map(u => `
+    <div class="user-card" onclick="selectUser('${u.id}')" id="uc-${u.id}">
+      <div class="user-avatar" style="background:${u.color}">${u.initial}</div>
+      <div class="user-name">${u.name}</div>
+      <div class="user-role">${u.role}</div>
+    </div>
+  `).join('');
+  const saved = localStorage.getItem('gf_user');
+  if (saved) selectUser(saved, false);
+}
+
+function selectUser(id, save=true) {
+  currentUser = USERS.find(u => u.id === id);
+  document.querySelectorAll('.user-card').forEach(c => c.classList.remove('selected-user'));
+  const el = document.getElementById('uc-'+id);
+  if (el) el.classList.add('selected-user');
+  document.getElementById('greeting-name').textContent = currentUser.name;
+  if (save) localStorage.setItem('gf_user', id);
+}
+
+function buildPresenceList() {
+  const p = document.getElementById('presence-list');
+  p.innerHTML = USERS.map(u => `
+    <div class="check-item" onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <div class="check-label">
+        <div class="check-fr">${u.name}</div>
+        <div class="check-dar">${u.role}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  if (id === 'screen-history') renderHistory();
+}
+
+function openForm(type) {
+  if (!currentUser && type !== 'incident') {
+    alert('Sélectionne ton nom d\'abord !\nاختار اسمك أولاً !');
+    return;
+  }
+  showScreen('screen-' + type);
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  el.querySelector('.check-box').textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+function selectPill(el, groupId, cls) {
+  document.querySelectorAll(`#${groupId} .pill`).forEach(p => {
+    p.classList.remove('selected','selected-amber','selected-red');
+  });
+  el.classList.add(cls);
+}
+
+function updRange(inputId, outputId) {
+  const v = document.getElementById(inputId).value;
+  const el = document.getElementById(outputId);
+  if (outputId.includes('niv')) el.textContent = v + ' cm';
+  else if (outputId.includes('nb')) el.textContent = v + ' plants';
+  else el.textContent = v;
+}
+
+function toggleProblemField(show) {
+  document.getElementById('problem-detail-wrap').style.display = show ? 'block' : 'none';
+}
+
+function getPillVal(groupId) {
+  const sel = document.querySelector(`#${groupId} .pill.selected, #${groupId} .pill.selected-amber, #${groupId} .pill.selected-red`);
+  return sel ? sel.textContent.trim() : '—';
+}
+
+function getCheckedItems(containerId) {
+  const items = [];
+  document.querySelectorAll(`#${containerId} .check-item.checked .check-fr`).forEach(el => {
+    items.push(el.textContent.trim());
+  });
+  return items.length ? items.join(', ') : 'Aucun';
+}
+
+function getCheckedNames(containerId) {
+  const items = [];
+  document.querySelectorAll(`#${containerId} .check-item.checked .check-fr`).forEach(el => {
+    items.push(el.textContent.trim());
+  });
+  return items;
+}
+
+function now() {
+  return new Date().toLocaleString('fr-FR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+function buildMessage(type, data) {
+  const emoji = {journalier:'📋',checklist:'✅',eau:'💧',phyto:'🔬',incident:'🚨',presence:'👥'};
+  const label = {journalier:'RAPPORT JOURNALIER',checklist:'CHECKLIST PARCELLE',eau:'RELEVÉ EAU',phyto:'OBSERVATION PHYTO',incident:'INCIDENT URGENT',presence:'PRÉSENCES'};
+  const user = currentUser ? currentUser.name : 'Équipe';
+  let msg = `${emoji[type]} *GojiFarm — ${label[type]}*\n`;
+  msg += `📅 ${now()} | 👤 ${user}\n`;
+  msg += `${'─'.repeat(28)}\n`;
+  for (const [k,v] of Object.entries(data)) {
+    if (v && v !== '—' && v !== '') msg += `*${k}* : ${v}\n`;
+  }
+  msg += `${'─'.repeat(28)}\n`;
+  msg += `_GojiFarm Had Soualem_`;
+  return msg;
+}
+
+function submitForm(type) {
+  let data = {};
+  let summary = '';
+
+  if (type === 'journalier') {
+    data = {
+      'Tâches effectuées': getCheckedItems('tasks-list'),
+      'État plants': getPillVal('plant-state'),
+      'Eau': getPillVal('water-state'),
+      'Problème': document.getElementById('j-problem').value || getPillVal('problem-yn'),
+      'Besoin demain': document.getElementById('j-besoin').value || '—',
+      'Notes': document.getElementById('j-notes').value || '—',
+    };
+    summary = `État plants: ${data['État plants']} | Eau: ${data['Eau']}`;
+  }
+  else if (type === 'checklist') {
+    data = {
+      'Parcelle': document.getElementById('cl-parcelle').value || '—',
+      'Irrigation': getCheckedItems('tasks-list'),
+      'Humidité sol': getPillVal('sol-hum'),
+      'État plants': getCheckedItems('presence-list'),
+      'Vigueur': getPillVal('vigueur'),
+      'Fruits à récolter': getPillVal('recolte-yn'),
+      'Notes': document.getElementById('cl-notes').value || '—',
+    };
+    summary = `${data['Parcelle']} | Vigueur: ${data['Vigueur']}`;
+  }
+  else if (type === 'eau') {
+    data = {
+      'P1 niveau (m)': document.getElementById('e-p1-niveau').value || '—',
+      'P1 index m³': document.getElementById('e-p1-index').value || '—',
+      'P1 débit m³/h': document.getElementById('e-p1-debit').value || '—',
+      'P1 état': getPillVal('p1-etat'),
+      'P2 niveau (m)': document.getElementById('e-p2-niveau').value || '—',
+      'P2 index m³': document.getElementById('e-p2-index').value || '—',
+      'P2 débit m³/h': document.getElementById('e-p2-debit').value || '—',
+      'P2 état': getPillVal('p2-etat'),
+      'B1 niveau (cm)': document.getElementById('e-b1-niv').value + ' cm',
+      'B1 état': getPillVal('b1-etat'),
+      'B2 niveau (cm)': document.getElementById('e-b2-niv').value + ' cm',
+      'B2 état': getPillVal('b2-etat'),
+      'Pluie (mm)': document.getElementById('e-pluie').value || '0',
+      'Notes': document.getElementById('e-notes').value || '—',
+    };
+    summary = `P1:${data['P1 débit m³/h']} m³/h | B1:${data['B1 état']}`;
+  }
+  else if (type === 'phyto') {
+    data = {
+      'Parcelle': document.getElementById('ph-parcelle').value || '—',
+      'Rang/Zone': document.getElementById('ph-rang').value || '—',
+      'Symptôme': getPillVal('symptome'),
+      'Intensité': getPillVal('intensite'),
+      'Nb plants': document.getElementById('ph-nb').value,
+      'Photo': getPillVal('photo-yn'),
+      'Description': document.getElementById('ph-desc').value || '—',
+    };
+    summary = `${data['Parcelle']} | ${data['Symptôme']} — ${data['Intensité']}`;
+  }
+  else if (type === 'incident') {
+    data = {
+      'Type': getPillVal('incident-type'),
+      'Lieu': document.getElementById('inc-lieu').value || '—',
+      'Description': document.getElementById('inc-desc').value || '—',
+      'Action faite': document.getElementById('inc-action').value || '—',
+      'Photo': getPillVal('inc-photo'),
+    };
+    summary = data['Type'] + ' — ' + data['Lieu'];
+  }
+  else if (type === 'presence') {
+    const names = getCheckedNames('presence-list');
+    data = {
+      'Date': document.getElementById('pr-date').value,
+      'Présents': names.join(', ') || 'Aucun coché',
+      'Nb présents': names.length + '/' + USERS.length,
+      'Notes': document.getElementById('pr-notes').value || '—',
+    };
+    summary = `${data['Nb présents']} présents`;
+  }
+
+  const msg = buildMessage(type, data);
+  pendingMessage = msg;
+
+  const entry = {
+    type, summary,
+    timestamp: now(),
+    user: currentUser ? currentUser.name : '—',
+    message: msg,
+    ts: Date.now()
+  };
+  history.unshift(entry);
+  if (history.length > 30) history.pop();
+  saveHistory();
+
+  document.getElementById('msg-text').textContent = msg;
+  document.getElementById('success-time').textContent = now();
+
+  const group = {
+    journalier: 'GojiFarm Ops 🌿',
+    checklist:  'GojiFarm Ops 🌿',
+    eau:        'GojiFarm Eau 💧',
+    phyto:      'GojiFarm Support ❓',
+    incident:   'GojiFarm Ops 🌿 + Technique 🔧',
+    presence:   'GojiFarm Direction 📊',
+  };
+  document.getElementById('btn-wa').textContent = `📱 Envoyer dans ${group[type]}`;
+
+  showScreen('screen-success');
+}
+
+function sendWhatsApp() {
+  const encoded = encodeURIComponent(pendingMessage);
+  window.open('https://wa.me/?text=' + encoded, '_blank');
+}
+
+function saveHistory() {
+  try { localStorage.setItem('gf_history', JSON.stringify(history)); } catch(e){}
+}
+
+function loadHistory() {
+  try {
+    const h = localStorage.getItem('gf_history');
+    if (h) history = JSON.parse(h);
+  } catch(e){ history = []; }
+}
+
+const typeLabel = {journalier:'Rapport',checklist:'Checklist',eau:'Relevé eau',phyto:'Phyto',incident:'INCIDENT',presence:'Présences'};
+const typeBadge = {journalier:'type-journalier',checklist:'type-checklist',eau:'type-eau',phyto:'type-phyto',incident:'type-incident',presence:'type-presence'};
+
+function renderHistory() {
+  const c = document.getElementById('history-content');
+  if (!history.length) {
+    c.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div><p>Aucune saisie encore.<br>Remplis ton premier formulaire !</p></div>`;
+    return;
+  }
+  c.innerHTML = history.map((e,i) => `
+    <div class="history-item" onclick="showMsg(${i})">
+      <div class="hist-top">
+        <span class="hist-type ${typeBadge[e.type]}">${typeLabel[e.type]}</span>
+        <span class="hist-date">${e.timestamp}</span>
+      </div>
+      <div class="hist-summary">👤 ${e.user} — ${e.summary}</div>
+    </div>
+  `).join('');
+}
+
+function showMsg(i) {
+  const e = history[i];
+  pendingMessage = e.message;
+  document.getElementById('msg-text').textContent = e.message;
+  document.getElementById('success-time').textContent = e.timestamp;
+  document.getElementById('btn-wa').onclick = sendWhatsApp;
+  showScreen('screen-success');
+}
+
+init();
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').style.display = 'none';
+    });
+  }
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+</script>
+
+<div id="install-banner" style="display:none;position:sticky;bottom:0;left:0;right:0;background:#1A3D25;color:#fff;padding:12px 16px;font-family:system-ui,sans-serif;font-size:13px;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+  <span>📱 Ajouter sur l'ecran d'accueil / حط فشاشة الهاتف</span>
+  <button onclick="installApp()" style="background:#52A77E;border:none;color:#fff;padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;white-space:nowrap">Installer</button>
+  <button onclick="document.getElementById('install-banner').style.display='none'" style="background:transparent;border:none;color:#9FE1CB;font-size:18px;cursor:pointer;padding:0 4px;line-height:1">×</button>
+</div>
+
+</body>
+</html>
